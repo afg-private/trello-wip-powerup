@@ -2,7 +2,8 @@
 # change "publish" to that folder (e.g. "trello-wip-powerup").
 [build]
   publish = "."
-  command = ""
+  # Writes js/config.js from the TRELLO_API_KEY environment variable set in Netlify.
+  command = "node scripts/build-config.js"
 
 # Trello loads these pages inside iframes: avoid stale JS after each deploy.
 [[headers]]

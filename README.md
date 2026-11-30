@@ -32,8 +32,9 @@ overview.html     team workload
 authorize.html    REST API authorization
 js/wip.js         core rules (counting, limits, suggestions) — testable in Node
 js/client.js      Power-Up capabilities
-js/config.js      API key / app name
-netlify.toml      Netlify config (static site, no build)
+js/config.js      API key / app name (generated on Netlify)
+scripts/build-config.js  writes js/config.js from TRELLO_API_KEY
+netlify.toml      Netlify config (runs build-config.js)
 test/wip.test.js  logic tests  →  node test/wip.test.js
 ```
 
@@ -50,8 +51,11 @@ test/wip.test.js  logic tests  →  node test/wip.test.js
 3. In the **Capabilities** tab, enable:
    `board-buttons`, `card-badges`, `card-buttons`, `card-detail-badges`, `show-settings`,
    `authorization-status`, `show-authorization`.
-4. In the **API key** tab, generate a key, add your host to **Allowed origins**
-   (e.g. `https://trello-wip-powerup.netlify.app`) and paste the key into `js/config.js` → `APP_KEY`. Redeploy.
+4. In the **API key** tab, generate a key and add your host to **Allowed origins**
+   (e.g. `https://trello-wip-powerup.netlify.app`). Then provide the key:
+   - **Netlify (recommended):** Project configuration → Environment variables → add `TRELLO_API_KEY`.
+     The build (`node scripts/build-config.js`) writes `js/config.js` on every deploy. Trigger a new deploy after adding it.
+   - **Other hosts:** paste the key into `js/config.js` → `APP_KEY`.
 5. On the board: **Power-Ups → Custom → WIP Limit per Person → Add**, then gear icon →
    **Settings** to pick the lists and limits.
 

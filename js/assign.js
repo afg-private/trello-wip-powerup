@@ -14,8 +14,15 @@ async function trelloApi(method, path) {
   return res;
 }
 
+const keyMissing = !APP_KEY || APP_KEY.startsWith('COLE_') || APP_KEY.startsWith('YOUR_');
+
+async function isAuthorized() {
+  if (keyMissing) return false;
+  try { return await t.getRestApi().isAuthorized(); } catch (e) { console.warn(e); return false; }
+}
+
 async function render() {
-  const authorized = await t.getRestApi().isAuthorized();
+  const authorized = await isAuthorized();
   const state = await WIP.loadBoardState(t, { fresh: true });
   const card = await t.card('id', 'idList', 'members');
   const { config, load, members } = state;
@@ -25,7 +32,10 @@ async function render() {
 
   let html = '';
 
-  if (!authorized) {
+  if (keyMissing) {
+    html += `<div class="banner yellow">API key not configured: set <code>APP_KEY</code> in <code>js/config.js</code>
+      to enable reassigning. Suggestions below still work.</div>`;
+  } else if (!authorized) {
     html += `<div class="banner blue">To assign people from here, authorize the Power-Up once.
       <br><button id="authorize" class="mod-primary">Authorize</button></div>`;
   }
@@ -80,7 +90,7 @@ async function render() {
 root.addEventListener('click', async (e) => {
   if (e.target.id === 'authorize') {
     await t.getRestApi().authorize({ scope: 'read,write', expiration: 'never' });
-    return render();
+    return safeRender();
   }
   const row = e.target.closest('[data-action]');
   if (!row || busy) return;
@@ -117,8 +127,16 @@ root.addEventListener('click', async (e) => {
     await t.alert({ message: 'Could not update the card. Please check the authorization.', display: 'error', duration: 6 });
   } finally {
     busy = false;
-    render();
+    safeRender();
   }
 });
 
-render();
+function safeRender() {
+  return render().catch((err) => {
+    console.error(err);
+    root.innerHTML = `<div class="banner red">Something went wrong loading this view.<br><span class="muted">${UI.esc(err && err.message)}</span></div>`;
+    t.sizeTo('#content');
+  });
+}
+
+safeRender();

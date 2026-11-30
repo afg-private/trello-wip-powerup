@@ -7,6 +7,8 @@ const pill = (alerts) =>
 
 const openAssign = (t) => t.popup({ title: 'Reassign card (WIP limit)', url: './assign.html', height: 420 });
 
+const keyMissing = !APP_KEY || APP_KEY.startsWith('COLE_') || APP_KEY.startsWith('YOUR_');
+
 TrelloPowerUp.initialize(
   {
     // Badge on the card front: yellow = person at the limit, red = above the limit.
@@ -68,10 +70,10 @@ TrelloPowerUp.initialize(
       t.popup({ title: 'Configure WIP limits', url: './settings.html', height: 520 }),
 
     'authorization-status': (t) =>
-      t.getRestApi().isAuthorized().then((authorized) => ({ authorized })),
+      t.getRestApi().isAuthorized().then((authorized) => ({ authorized })).catch(() => ({ authorized: false })),
 
     'show-authorization': (t) =>
       t.popup({ title: 'Authorize Power-Up', url: './authorize.html', height: 140 }),
   },
-  { appKey: APP_KEY, appName: APP_NAME }
+  keyMissing ? { appName: APP_NAME } : { appKey: APP_KEY, appName: APP_NAME }
 );

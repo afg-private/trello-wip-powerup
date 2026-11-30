@@ -37,4 +37,8 @@ $('#save').addEventListener('click', async () => {
   t.closePopup();
 });
 
-render();
+render().catch((err) => {
+  console.error(err);
+  $('#lists').innerHTML = `<div class="banner red">Could not load the board lists: ${esc(err && err.message)}</div>`;
+  t.sizeTo('#content');
+});
