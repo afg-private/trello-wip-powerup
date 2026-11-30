@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://p.trellocdn.com/power-up.min.css" />
+    <script src="https://p.trellocdn.com/power-up.min.js"></script>
+  </head>
+  <body>
+    <p>Autorize para que o Power-Up possa atribuir pessoas aos cards respeitando o limite WIP.</p>
+    <button id="auth" class="mod-primary">Autorizar</button>
+    <script src="./js/config.js"></script>
+    <script>
+      const t = TrelloPowerUp.iframe({ appKey: WIP_APP.APP_KEY, appName: WIP_APP.APP_NAME });
+      document.getElementById('auth').addEventListener('click', () =>
+        t.getRestApi().authorize({ scope: 'read,write', expiration: 'never' }).then(() => t.closePopup())
+      );
+    </script>
+  </body>
+</html>

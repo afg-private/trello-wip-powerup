@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://p.trellocdn.com/power-up.min.css" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script src="https://p.trellocdn.com/power-up.min.js"></script>
+  </head>
+  <body>
+    <div id="content">
+      <div class="section-title">Limite padrão por pessoa</div>
+      <input id="defaultLimit" type="number" min="1" value="2" />
+
+      <div class="section-title">Como contar</div>
+      <label><input type="radio" name="scope" value="perList" checked /> Por coluna (cada coluna tem seu limite)</label>
+      <label><input type="radio" name="scope" value="total" /> Soma de todas as colunas mapeadas (usa o limite padrão)</label>
+
+      <div class="section-title">Colunas mapeadas</div>
+      <p class="muted">Marque as colunas com limite. Deixe o campo vazio para usar o limite padrão.</p>
+      <div id="lists"></div>
+
+      <button id="save" class="mod-primary">Salvar</button>
+    </div>
+    <script src="./js/config.js"></script>
+    <script src="./js/wip.js"></script>
+    <script src="./js/settings.js"></script>
+  </body>
+</html>

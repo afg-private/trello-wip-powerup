@@ -1,0 +1,77 @@
+/* global TrelloPowerUp, WIP */
+const ICON = new URL('./img/icon.svg', window.location.href).href;
+const { APP_KEY, APP_NAME } = window.WIP_APP;
+
+const pill = (alerts) =>
+  alerts.map((a) => `${WIP.firstName(a.member)} ${a.status.count}/${a.status.limit}`).join(' · ');
+
+const openAssign = (t) => t.popup({ title: 'Reassign card (WIP limit)', url: './assign.html', height: 420 });
+
+TrelloPowerUp.initialize(
+  {
+    // Badge on the card front: yellow = person at the limit, red = above the limit.
+    'card-badges': async (t) => {
+      const card = await t.card('id', 'idList');
+      const { config } = await WIP.loadBoardState(t);
+      if (!WIP.isMapped(config, card.idList)) return [];
+      return [
+        {
+          dynamic: async () => {
+            const state = await WIP.loadBoardState(t);
+            const c = await t.card('id', 'idList', 'members');
+            const alerts = WIP.cardAlerts(state.config, state.load, c);
+            if (!alerts.length) return { refresh: 15 };
+            const over = alerts.filter((a) => a.status.over);
+            return over.length
+              ? { text: `⚠ ${pill(over)}`, color: 'red', refresh: 15 }
+              : { text: `WIP ${pill(alerts)}`, color: 'yellow', refresh: 15 };
+          },
+        },
+      ];
+    },
+
+    // Badge in the card detail: shows load and opens the assign/suggestion popup.
+    'card-detail-badges': async (t) => {
+      const card = await t.card('id', 'idList');
+      const { config } = await WIP.loadBoardState(t);
+      if (!WIP.isMapped(config, card.idList)) return [];
+      return [
+        {
+          dynamic: async () => {
+            const state = await WIP.loadBoardState(t);
+            const c = await t.card('id', 'idList', 'members');
+            const alerts = WIP.cardAlerts(state.config, state.load, c);
+            const over = alerts.some((a) => a.status.over);
+            return {
+              title: 'Limite WIP',
+              text: alerts.length ? (over ? '⚠ ' : '') + pill(alerts) : 'Dentro do limite',
+              color: over ? 'red' : alerts.length ? 'yellow' : 'green',
+              callback: openAssign,
+              refresh: 15,
+            };
+          },
+        },
+      ];
+    },
+
+    'card-buttons': () => [{ icon: ICON, text: 'Reassign card (WIP)', callback: openAssign }],
+
+    'board-buttons': () => [
+      {
+        icon: { dark: ICON, light: ICON },
+        text: 'Team workload',
+        callback: (t) => t.popup({ title: 'Workload per person', url: './overview.html', height: 420 }),
+      },
+    ],
+
+    'show-settings': (t) =>
+      t.popup({ title: 'Configurar limites WIP', url: './settings.html', height: 520 }),
+
+    'authorization-status': (t) =>
+      t.getRestApi().isAuthorized().then((authorized) => ({ authorized })),
+
+    'show-authorization': (t) =>
+      t.popup({ title: 'Autorizar Power-Up', url: './authorize.html', height: 140 }),
+  },
+  { appKey: APP_KEY, appName: APP_NAME }
+);
