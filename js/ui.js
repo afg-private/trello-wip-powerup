@@ -8,7 +8,7 @@ window.UI = (() => {
       : `<span class="avatar">${esc((m.initials || m.fullName || '?').slice(0, 2).toUpperCase())}</span>`;
 
   const statusPill = (s) => {
-    if (!s) return '<span class="pill">sem limite</span>';
+    if (!s) return '<span class="pill">no limit</span>';
     const cls = s.over ? 'red' : s.atLimit ? 'yellow' : '';
     return `<span class="pill ${cls}">${s.count}/${s.limit}</span>`;
   };

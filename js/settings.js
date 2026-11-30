@@ -15,7 +15,7 @@ async function render() {
       const entry = config.mappedLists[l.id];
       return `<div class="list-row">
         <label><input type="checkbox" data-list="${l.id}" ${entry ? 'checked' : ''}/> ${esc(l.name)}</label>
-        <input type="number" min="1" placeholder="padrão" data-limit="${l.id}" value="${entry && entry.limit ? entry.limit : ''}"/>
+        <input type="number" min="1" placeholder="default" data-limit="${l.id}" value="${entry && entry.limit ? entry.limit : ''}"/>
       </div>`;
     })
     .join('');
@@ -33,7 +33,7 @@ $('#save').addEventListener('click', async () => {
     scope: document.querySelector('input[name=scope]:checked').value,
     mappedLists,
   });
-  await t.alert({ message: 'Limites WIP salvos ✔', duration: 4, display: 'success' });
+  await t.alert({ message: 'WIP limits saved ✔', duration: 4, display: 'success' });
   t.closePopup();
 });
 

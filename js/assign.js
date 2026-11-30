@@ -26,12 +26,12 @@ async function render() {
   let html = '';
 
   if (!authorized) {
-    html += `<div class="banner blue">Para atribuir pessoas por aqui, autorize o Power-Up uma vez.
-      <br><button id="authorize" class="mod-primary">Autorizar</button></div>`;
+    html += `<div class="banner blue">To assign people from here, authorize the Power-Up once.
+      <br><button id="authorize" class="mod-primary">Authorize</button></div>`;
   }
 
   if (!mapped) {
-    html += `<div class="banner blue">Esta coluna não tem limite WIP configurado.</div>`;
+    html += `<div class="banner blue">This list has no WIP limit configured.</div>`;
   }
 
   // 1) Alert: someone on this card already reached / exceeded the limit
@@ -40,37 +40,37 @@ async function render() {
   alerts.forEach(({ member, status: s }) => {
     const options = suggested.slice(0, 3);
     html += `<div class="banner ${s.over ? 'red' : 'yellow'}">
-      <strong>${UI.esc(member.fullName)}</strong> ${s.over ? 'está ACIMA do limite' : 'chegou ao limite'} (${s.count}/${s.limit}).
+      <strong>${UI.esc(member.fullName)}</strong> ${s.over ? 'is OVER the limit' : 'has reached the limit'} (${s.count}/${s.limit}).
       ${options.length
-        ? `<br>Redistribuir este card para:
+        ? `<br>Reassign this card to:
            <div class="redistribute">${options
              .map((o) => `<button class="mod-primary" ${authorized ? '' : 'disabled'}
                  data-action="reassign" data-from="${member.id}" data-member="${o.member.id}">
                  ${UI.esc(WIP.firstName(o.member))} (${o.status.count}/${o.status.limit})</button>`)
              .join('')}</div>`
-        : '<br>Ninguém do time tem capacidade livre agora.'}
+        : '<br>Nobody on the team has free capacity right now.'}
     </div>`;
   });
 
   // 2) Assigned to this card
-  html += `<div class="section-title">Neste card</div>`;
+  html += `<div class="section-title">On this card</div>`;
   html += card.members.length
-    ? card.members.map((m) => UI.memberRow(m, status(m), { action: authorized ? 'remove' : '', hint: authorized ? 'clique para remover' : '' })).join('')
-    : `<p class="muted">Ninguém atribuído.</p>`;
+    ? card.members.map((m) => UI.memberRow(m, status(m), { action: authorized ? 'remove' : '', hint: authorized ? 'click to remove' : '' })).join('')
+    : `<p class="muted">Nobody assigned.</p>`;
 
   // 3) Suggested people (have capacity) and people at limit
   const others = members.filter((m) => !assignedIds.includes(m.id));
   const withCapacity = mapped ? suggested.map((s) => s.member) : others;
   const full = others.filter((m) => !withCapacity.includes(m));
 
-  html += `<div class="section-title">${mapped ? 'Sugeridos (com capacidade)' : 'Time'}</div>`;
+  html += `<div class="section-title">${mapped ? 'Suggested (with capacity)' : 'Team'}</div>`;
   html += withCapacity.length
     ? withCapacity.map((m) => UI.memberRow(m, status(m), { action: authorized ? 'add' : '' })).join('')
-    : `<p class="muted">Todo o time está no limite nesta coluna.</p>`;
+    : `<p class="muted">The whole team is at the limit in this list.</p>`;
 
   if (full.length) {
-    html += `<div class="section-title">No limite</div>`;
-    html += full.map((m) => UI.memberRow(m, status(m), { disabled: true, hint: 'limite atingido' })).join('');
+    html += `<div class="section-title">At the limit</div>`;
+    html += full.map((m) => UI.memberRow(m, status(m), { disabled: true, hint: 'limit reached' })).join('');
   }
 
   root.innerHTML = html;
@@ -93,28 +93,28 @@ root.addEventListener('click', async (e) => {
       const { config, load } = await WIP.loadBoardState(t, { fresh: true });
       const s = WIP.statusFor(config, load, memberId, card.idList);
       if (s && s.atLimit) {
-        await t.alert({ message: `Essa pessoa acabou de chegar ao limite (${s.count}/${s.limit}). Escolha outra.`, display: 'warning', duration: 5 });
+        await t.alert({ message: `This person has just reached the limit (${s.count}/${s.limit}). Pick someone else.`, display: 'warning', duration: 5 });
       } else {
         await trelloApi('POST', `/cards/${card.id}/idMembers?value=${encodeURIComponent(memberId)}`);
         await trelloApi('DELETE', `/cards/${card.id}/idMembers/${encodeURIComponent(row.dataset.from)}`);
-        await t.alert({ message: 'Card redistribuído ✔', display: 'success', duration: 3 });
+        await t.alert({ message: 'Card reassigned ✔', display: 'success', duration: 3 });
       }
     } else if (row.dataset.action === 'add') {
       // Re-check right before assigning (someone may have changed the board meanwhile)
       const { config, load } = await WIP.loadBoardState(t, { fresh: true });
       const s = WIP.statusFor(config, load, memberId, card.idList);
       if (s && s.atLimit) {
-        await t.alert({ message: `Essa pessoa já chegou ao limite (${s.count}/${s.limit}).`, display: 'warning', duration: 5 });
+        await t.alert({ message: `This person has already reached the limit (${s.count}/${s.limit}).`, display: 'warning', duration: 5 });
       } else {
         await trelloApi('POST', `/cards/${card.id}/idMembers?value=${encodeURIComponent(memberId)}`);
-        await t.alert({ message: 'Pessoa atribuída ✔', display: 'success', duration: 3 });
+        await t.alert({ message: 'Person assigned ✔', display: 'success', duration: 3 });
       }
     } else {
       await trelloApi('DELETE', `/cards/${card.id}/idMembers/${encodeURIComponent(memberId)}`);
     }
   } catch (err) {
     console.error(err);
-    await t.alert({ message: 'Não foi possível atualizar o card. Verifique a autorização.', display: 'error', duration: 6 });
+    await t.alert({ message: 'Could not update the card. Please check the authorization.', display: 'error', duration: 6 });
   } finally {
     busy = false;
     render();

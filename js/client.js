@@ -43,8 +43,8 @@ TrelloPowerUp.initialize(
             const alerts = WIP.cardAlerts(state.config, state.load, c);
             const over = alerts.some((a) => a.status.over);
             return {
-              title: 'Limite WIP',
-              text: alerts.length ? (over ? '⚠ ' : '') + pill(alerts) : 'Dentro do limite',
+              title: 'WIP limit',
+              text: alerts.length ? (over ? '⚠ ' : '') + pill(alerts) : 'Within limit',
               color: over ? 'red' : alerts.length ? 'yellow' : 'green',
               callback: openAssign,
               refresh: 15,
@@ -65,13 +65,13 @@ TrelloPowerUp.initialize(
     ],
 
     'show-settings': (t) =>
-      t.popup({ title: 'Configurar limites WIP', url: './settings.html', height: 520 }),
+      t.popup({ title: 'Configure WIP limits', url: './settings.html', height: 520 }),
 
     'authorization-status': (t) =>
       t.getRestApi().isAuthorized().then((authorized) => ({ authorized })),
 
     'show-authorization': (t) =>
-      t.popup({ title: 'Autorizar Power-Up', url: './authorize.html', height: 140 }),
+      t.popup({ title: 'Authorize Power-Up', url: './authorize.html', height: 140 }),
   },
   { appKey: APP_KEY, appName: APP_NAME }
 );

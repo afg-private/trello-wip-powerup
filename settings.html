@@ -8,18 +8,18 @@
   </head>
   <body>
     <div id="content">
-      <div class="section-title">Limite padrão por pessoa</div>
+      <div class="section-title">Default limit per person</div>
       <input id="defaultLimit" type="number" min="1" value="2" />
 
-      <div class="section-title">Como contar</div>
-      <label><input type="radio" name="scope" value="perList" checked /> Por coluna (cada coluna tem seu limite)</label>
-      <label><input type="radio" name="scope" value="total" /> Soma de todas as colunas mapeadas (usa o limite padrão)</label>
+      <div class="section-title">Counting mode</div>
+      <label><input type="radio" name="scope" value="perList" checked /> Per list (each list has its own limit)</label>
+      <label><input type="radio" name="scope" value="total" /> Total across all tracked lists (uses the default limit)</label>
 
-      <div class="section-title">Colunas mapeadas</div>
-      <p class="muted">Marque as colunas com limite. Deixe o campo vazio para usar o limite padrão.</p>
+      <div class="section-title">Tracked lists</div>
+      <p class="muted">Check the lists that have a limit. Leave the field empty to use the default limit.</p>
       <div id="lists"></div>
 
-      <button id="save" class="mod-primary">Salvar</button>
+      <button id="save" class="mod-primary">Save</button>
     </div>
     <script src="./js/config.js"></script>
     <script src="./js/wip.js"></script>

@@ -8,12 +8,67 @@ When someone reaches or exceeds the limit, the Power-Up flags it right on the ca
 teammates who still have capacity, so you can reassign the card in a single click.
 
 ## Features
-- **Configurable lists and limits:** pick the tracked lists, set a default limit, and override it per list.
-- **Two counting modes:** per list, or the total across all tracked lists.
-- **Visual alerts:** a yellow badge when a person is at the limit, red when they are over it.
-- **Reassign card (WIP):** suggests up to 3 teammates with free capacity (least loaded first)
-  and moves the card to them with one click.
-- **Team workload:** a board-level view showing each person's load per list.
-- **Non-blocking by design:** it never prevents assignments; it highlights overload and helps you rebalance.
 
-Settings are stored on the board, so the whole team shares the same rules.
+| Where | What you get |
+|---|---|
+| **Power-Up settings** | Pick the tracked lists, set a default limit, override it per list, and choose the counting mode (per list or total across tracked lists). |
+| **Card front** | Yellow badge `WIP Ana 3/3` (at the limit) or red badge `⚠ Ana 4/3` (over the limit). |
+| **Card detail** | "WIP limit" badge → opens the reassign popup. |
+| **"Reassign card (WIP)" button** | If someone on the card is at the limit, suggests up to 3 teammates with capacity (least loaded first); one click **moves the card** to them (adds the new person and removes the overloaded one). You can also add/remove people manually. The limit is re-checked right before saving. |
+| **"Team workload" board button** | A person × list table showing `current/limit`. |
+
+> ℹ️ **Non-blocking by design:** the Power-Up does not prevent assignments made through Trello's native
+> "Members" button. It **flags** overload with badges and offers "Reassign card (WIP)" to rebalance.
+
+Settings are stored on the board (`board/shared`), so the whole team shares the same rules.
+
+## Project structure
+
+```
+index.html        connector (loaded by Trello)
+settings.html     settings page
+assign.html       reassign popup + suggestions
+overview.html     team workload
+authorize.html    REST API authorization
+js/wip.js         core rules (counting, limits, suggestions) — testable in Node
+js/client.js      Power-Up capabilities
+js/config.js      API key / app name
+netlify.toml      Netlify config (static site, no build)
+test/wip.test.js  logic tests  →  node test/wip.test.js
+```
+
+## Deploy (~15 min)
+
+1. **Host the files over HTTPS** — any static host works:
+   - Netlify: connect the repo (the included `netlify.toml` publishes the root folder).
+     Make sure **Project configuration → General → Visitor access → Project visibility** is **Public**,
+     otherwise Trello gets an HTTP 401.
+   - GitHub Pages: enable Pages on the repo → `https://<user>.github.io/<repo>/`
+2. **Create the Power-Up** at https://trello.com/power-ups/admin → *New*:
+   - Workspace: your team's workspace
+   - **Iframe connector URL**: `https://<your-host>/index.html`
+3. In the **Capabilities** tab, enable:
+   `board-buttons`, `card-badges`, `card-buttons`, `card-detail-badges`, `show-settings`,
+   `authorization-status`, `show-authorization`.
+4. In the **API key** tab, generate a key, add your host to **Allowed origins**
+   (e.g. `https://trello-wip-powerup.netlify.app`) and paste the key into `js/config.js` → `APP_KEY`. Redeploy.
+5. On the board: **Power-Ups → Custom → WIP Limit per Person → Add**, then gear icon →
+   **Settings** to pick the lists and limits.
+
+## Testing before rollout
+
+1. Run the logic tests: `node test/wip.test.js`
+2. Serve locally and expose it over HTTPS:
+   ```bash
+   npx http-server -p 8080 -c-1
+   ngrok http 8080            # or: cloudflared tunnel --url http://localhost:8080
+   ```
+3. Register a separate test Power-Up in a **test workspace** using the tunnel URL as the connector URL
+   (and add it to Allowed origins). Free ngrok URLs change on every restart.
+4. Suggested checks: at-limit badge, over-limit badge (assign via native "Members"), one-click reassign,
+   moving a card into a tracked list, the "Team workload" table, and the "total" counting mode.
+5. Debug with the browser DevTools (F12) — Power-Up errors show up inside the iframes served from your host.
+
+## Ideas for next steps
+
+- Per-person limits (e.g. junior 1, senior 3).
