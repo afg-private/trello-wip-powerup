@@ -1,0 +1,11 @@
+# Static site: no build step. If the files live in a subfolder of the repo,
+# change "publish" to that folder (e.g. "trello-wip-powerup").
+[build]
+  publish = "."
+  command = ""
+
+# Trello loads these pages inside iframes: avoid stale JS after each deploy.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"
