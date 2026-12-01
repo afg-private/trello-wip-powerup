@@ -25,7 +25,7 @@ table.grid th, table.grid td { padding: 5px 6px; border-bottom: 1px solid #ebecf
 table.grid th:first-child, table.grid td:first-child { text-align: left; }
 
 /* ---- Settings popup (narrow, ~300px) ------------------------------------ */
-.settings { padding: 4px 4px 64px; } /* bottom room for the Netlify badge overlay */
+#content.settings { padding: 4px 4px 80px; } /* #content beats .settings: bottom room for the Netlify badge overlay */
 .settings .field { margin-bottom: 14px; }
 .settings .section-title { margin-top: 0; }
 .settings .muted { display: block; font-weight: 400; line-height: 1.35; }
