@@ -55,6 +55,8 @@ test/wip.test.js  logic tests  →  node test/wip.test.js
    (e.g. `https://trello-wip-powerup.netlify.app`). Then provide the key:
    - **Netlify (recommended):** Project configuration → Environment variables → add `TRELLO_API_KEY`.
      The build (`node scripts/build-config.js`) writes `js/config.js` on every deploy. Trigger a new deploy after adding it.
+     Optional: `TRELLO_APP_NAME` (defaults to "WIP Limit per Person"). Without `TRELLO_API_KEY` the build
+     still succeeds and keeps the placeholder — badges work, only one-click reassign is disabled.
    - **Other hosts:** paste the key into `js/config.js` → `APP_KEY`.
 5. On the board: **Power-Ups → Custom → WIP Limit per Person → Add**, then gear icon →
    **Settings** to pick the lists and limits.

@@ -89,15 +89,19 @@ async function render() {
 
 root.addEventListener('click', async (e) => {
   if (e.target.id === 'authorize') {
-    await t.getRestApi().authorize({ scope: 'read,write', expiration: 'never' });
+    try {
+      await t.getRestApi().authorize({ scope: 'read,write', expiration: 'never' });
+    } catch (err) {
+      console.warn('Authorization cancelled or failed', err);
+    }
     return safeRender();
   }
   const row = e.target.closest('[data-action]');
   if (!row || busy) return;
   busy = true;
-  const card = await t.card('id', 'idList');
   const memberId = row.dataset.member;
   try {
+    const card = await t.card('id', 'idList');
     if (row.dataset.action === 'reassign') {
       // Move the card from the overloaded person to someone with capacity
       const { config, load } = await WIP.loadBoardState(t, { fresh: true });
@@ -105,7 +109,11 @@ root.addEventListener('click', async (e) => {
       if (s && s.atLimit) {
         await t.alert({ message: `This person has just reached the limit (${s.count}/${s.limit}). Pick someone else.`, display: 'warning', duration: 5 });
       } else {
-        await trelloApi('POST', `/cards/${card.id}/idMembers?value=${encodeURIComponent(memberId)}`);
+        // Add first: if the second call fails the card is never left without the new person.
+        const current = await t.card('members');
+        if (!current.members.some((m) => m.id === memberId)) {
+          await trelloApi('POST', `/cards/${card.id}/idMembers?value=${encodeURIComponent(memberId)}`);
+        }
         await trelloApi('DELETE', `/cards/${card.id}/idMembers/${encodeURIComponent(row.dataset.from)}`);
         await t.alert({ message: 'Card reassigned ✔', display: 'success', duration: 3 });
       }

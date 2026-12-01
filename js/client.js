@@ -69,8 +69,15 @@ TrelloPowerUp.initialize(
     'show-settings': (t) =>
       t.popup({ title: 'Configure WIP limits', url: './settings.html', height: 520 }),
 
-    'authorization-status': (t) =>
-      t.getRestApi().isAuthorized().then((authorized) => ({ authorized })).catch(() => ({ authorized: false })),
+    // Without an API key getRestApi() throws synchronously, so guard it.
+    'authorization-status': async (t) => {
+      if (keyMissing) return { authorized: false };
+      try {
+        return { authorized: await t.getRestApi().isAuthorized() };
+      } catch (e) {
+        return { authorized: false };
+      }
+    },
 
     'show-authorization': (t) =>
       t.popup({ title: 'Authorize Power-Up', url: './authorize.html', height: 140 }),
