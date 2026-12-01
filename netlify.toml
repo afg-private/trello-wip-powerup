@@ -5,6 +5,12 @@
   # Writes js/config.js from the TRELLO_API_KEY environment variable set in Netlify.
   command = "node scripts/build-config.js"
 
+[build.environment]
+  # The Trello API key is public by design: Power-Ups ship it in client-side JS and
+  # protect access with per-user tokens + "Allowed origins". Netlify's secrets scanner
+  # would otherwise fail the build when it finds the key in js/config.js.
+  SECRETS_SCAN_OMIT_KEYS = "TRELLO_API_KEY"
+
 # Trello loads these pages inside iframes: avoid stale JS after each deploy.
 [[headers]]
   for = "/*"
