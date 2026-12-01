@@ -14,7 +14,7 @@ async function trelloApi(method, path) {
   return res;
 }
 
-const keyMissing = !APP_KEY || APP_KEY.startsWith('COLE_') || APP_KEY.startsWith('YOUR_');
+const keyMissing = !APP_KEY || APP_KEY.startsWith('YOUR_');
 
 async function isAuthorized() {
   if (keyMissing) return false;

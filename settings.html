@@ -2,24 +2,44 @@
 <html>
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="https://p.trellocdn.com/power-up.min.css" />
     <link rel="stylesheet" href="./css/styles.css" />
     <script src="https://p.trellocdn.com/power-up.min.js"></script>
   </head>
   <body>
-    <div id="content">
-      <div class="section-title">Default limit per person</div>
-      <input id="defaultLimit" type="number" min="1" value="2" />
+    <div id="content" class="settings">
+      <section class="field">
+        <div class="field-row">
+          <label for="defaultLimit" class="field-label">
+            Default limit per person
+            <span class="muted">Max cards each person can hold</span>
+          </label>
+          <input id="defaultLimit" class="num" type="number" min="1" value="2" inputmode="numeric" />
+        </div>
+      </section>
 
-      <div class="section-title">Counting mode</div>
-      <label><input type="radio" name="scope" value="perList" checked /> Per list (each list has its own limit)</label>
-      <label><input type="radio" name="scope" value="total" /> Total across all tracked lists (uses the default limit)</label>
+      <section class="field">
+        <div class="section-title">Counting mode</div>
+        <label class="choice">
+          <input type="radio" name="scope" value="perList" checked />
+          <span><strong>Per list</strong><span class="muted">Each tracked list has its own limit.</span></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="scope" value="total" />
+          <span><strong>Total</strong><span class="muted">One limit across all tracked lists combined.</span></span>
+        </label>
+      </section>
 
-      <div class="section-title">Tracked lists</div>
-      <p class="muted">Check the lists that have a limit. Leave the field empty to use the default limit.</p>
-      <div id="lists"></div>
+      <section class="field">
+        <div class="section-title">Tracked lists</div>
+        <p class="muted" id="listsHint"></p>
+        <div id="lists"><p class="muted">Loading lists…</p></div>
+      </section>
 
-      <button id="save" class="mod-primary">Save</button>
+      <div class="actions">
+        <button id="save" class="mod-primary">Save</button>
+      </div>
     </div>
     <script src="./js/config.js"></script>
     <script src="./js/wip.js"></script>

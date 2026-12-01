@@ -1,7 +1,25 @@
 /* global TrelloPowerUp, WIP */
 const t = TrelloPowerUp.iframe({ appKey: window.WIP_APP.APP_KEY, appName: window.WIP_APP.APP_NAME });
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const scope = () => document.querySelector('input[name=scope]:checked').value;
+
+/** Keeps the list rows in sync with the chosen mode, default limit and checkboxes. */
+function syncUi() {
+  const total = scope() === 'total';
+  const def = $('#defaultLimit').value || '2';
+  document.body.classList.toggle('mode-total', total);
+  $('#listsHint').textContent = total
+    ? `Check the lists to count. Each person can hold ${def} card(s) across all of them.`
+    : 'Check the lists to limit. Leave the number empty to use the default limit.';
+  document.querySelectorAll('input[data-limit]').forEach((input) => {
+    const checked = document.querySelector(`input[data-list="${input.dataset.limit}"]`).checked;
+    input.placeholder = def;
+    input.disabled = !checked;
+  });
+  t.sizeTo('#content');
+}
 
 async function render() {
   const [raw, lists] = await Promise.all([t.get('board', 'shared', WIP.CONFIG_KEY), t.lists('id', 'name')]);
@@ -10,17 +28,26 @@ async function render() {
   $('#defaultLimit').value = config.defaultLimit;
   document.querySelector(`input[name=scope][value=${config.scope}]`).checked = true;
 
-  $('#lists').innerHTML = lists
-    .map((l) => {
-      const entry = config.mappedLists[l.id];
-      return `<div class="list-row">
-        <label><input type="checkbox" data-list="${l.id}" ${entry ? 'checked' : ''}/> ${esc(l.name)}</label>
-        <input type="number" min="1" placeholder="default" data-limit="${l.id}" value="${entry && entry.limit ? entry.limit : ''}"/>
-      </div>`;
-    })
-    .join('');
-  t.sizeTo('#content');
+  $('#lists').innerHTML = lists.length
+    ? lists
+        .map((l) => {
+          const entry = config.mappedLists[l.id];
+          return `<div class="list-row">
+            <label title="${esc(l.name)}">
+              <input type="checkbox" data-list="${esc(l.id)}" ${entry ? 'checked' : ''}/>
+              <span class="list-name">${esc(l.name)}</span>
+            </label>
+            <input type="number" class="num limit" min="1" inputmode="numeric" aria-label="Limit for ${esc(l.name)}"
+              data-limit="${esc(l.id)}" value="${entry && entry.limit ? entry.limit : ''}"/>
+          </div>`;
+        })
+        .join('')
+    : '<p class="muted">This board has no open lists yet.</p>';
+  syncUi();
 }
+
+document.addEventListener('input', syncUi);
+document.addEventListener('change', syncUi);
 
 $('#save').addEventListener('click', async () => {
   const mappedLists = {};
@@ -28,13 +55,16 @@ $('#save').addEventListener('click', async () => {
     const id = cb.dataset.list;
     mappedLists[id] = { limit: document.querySelector(`input[data-limit="${id}"]`).value || null };
   });
-  await WIP.saveConfig(t, {
-    defaultLimit: $('#defaultLimit').value,
-    scope: document.querySelector('input[name=scope]:checked').value,
-    mappedLists,
-  });
-  await t.alert({ message: 'WIP limits saved ✔', duration: 4, display: 'success' });
-  t.closePopup();
+  $('#save').disabled = true;
+  try {
+    await WIP.saveConfig(t, { defaultLimit: $('#defaultLimit').value, scope: scope(), mappedLists });
+    await t.alert({ message: 'WIP limits saved ✔', duration: 4, display: 'success' });
+    t.closePopup();
+  } catch (err) {
+    console.error(err);
+    $('#save').disabled = false;
+    await t.alert({ message: 'Could not save the settings. Please try again.', duration: 6, display: 'error' });
+  }
 });
 
 render().catch((err) => {

@@ -7,7 +7,7 @@ const pill = (alerts) =>
 
 const openAssign = (t) => t.popup({ title: 'Reassign card (WIP limit)', url: './assign.html', height: 420 });
 
-const keyMissing = !APP_KEY || APP_KEY.startsWith('COLE_') || APP_KEY.startsWith('YOUR_');
+const keyMissing = !APP_KEY || APP_KEY.startsWith('YOUR_');
 
 TrelloPowerUp.initialize(
   {
