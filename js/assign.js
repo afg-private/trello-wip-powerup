@@ -10,7 +10,16 @@ async function trelloApi(method, path) {
     method,
     headers: { Authorization: `OAuth oauth_consumer_key="${APP_KEY}", oauth_token="${token}"` },
   });
-  if (!res.ok) throw new Error(`Trello API ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    const err = new Error(`Trello API ${res.status}: ${(await res.text()).slice(0, 120)}`);
+    err.status = res.status;
+    if (res.status === 401) {
+      // Token expired, revoked, or issued for a different API key (e.g. after the key changed):
+      // drop it so the popup shows "Authorize" again instead of failing on every click.
+      try { await t.getRestApi().clearToken(); } catch (e) { console.warn(e); }
+    }
+    throw err;
+  }
   return res;
 }
 
@@ -132,7 +141,12 @@ root.addEventListener('click', async (e) => {
     }
   } catch (err) {
     console.error(err);
-    await t.alert({ message: 'Could not update the card. Please check the authorization.', display: 'error', duration: 6 });
+    const message = err.status === 401
+      ? 'Your authorization is no longer valid. Click "Authorize" and try again.'
+      : err.status === 403
+        ? 'Trello refused the change (403): you may not have permission to edit this card.'
+        : `Could not update the card: ${(err && err.message) || 'unknown error'}`.slice(0, 140);
+    await t.alert({ message, display: 'error', duration: 8 });
   } finally {
     busy = false;
     safeRender();
