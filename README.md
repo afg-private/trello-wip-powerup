@@ -32,7 +32,8 @@ overview.html     team workload
 authorize.html    REST API authorization
 js/wip.js         core rules (counting, limits, suggestions) — testable in Node
 js/client.js      Power-Up capabilities
-js/config.js      API key / app name (public by design, committed)
+js/config.js      API key / app name (placeholder; generated on deploy)
+.github/workflows/pages.yml  GitHub Pages deploy (injects TRELLO_API_KEY secret)
 scripts/build-config.js  optional: writes js/config.js from TRELLO_API_KEY (Netlify)
 netlify.toml      optional Netlify config (runs build-config.js)
 test/wip.test.js  logic tests  →  node test/wip.test.js
@@ -40,9 +41,9 @@ test/wip.test.js  logic tests  →  node test/wip.test.js
 
 ## Deploy (~15 min)
 
-1. **Host the files over HTTPS** — any static host works. This repo is published with **GitHub Pages**:
-   Settings → Pages → *Deploy from a branch* → `main` / `(root)` →
-   `https://afg-private.github.io/trello-wip-powerup/`. Every push to `main` republishes it.
+1. **Host the files over HTTPS** — any static host works. This repo is published with **GitHub Pages**
+   via GitHub Actions (Settings → Pages → Source: *GitHub Actions*) at
+   `https://afg-private.github.io/trello-wip-powerup/`. Every push to `main` runs the tests and republishes.
    (Netlify also works with the included `netlify.toml`; the project must be **Public** or Trello gets HTTP 401.)
 2. **Create the Power-Up** at https://trello.com/power-ups/admin → *New*:
    - Workspace: your team's workspace
@@ -51,10 +52,11 @@ test/wip.test.js  logic tests  →  node test/wip.test.js
    `board-buttons`, `card-badges`, `card-buttons`, `card-detail-badges`, `show-settings`,
    `authorization-status`, `show-authorization`.
 4. In the **API key** tab, generate a key and add your host to **Allowed origins**
-   (e.g. `https://afg-private.github.io`). Put the key in `js/config.js` → `APP_KEY` and push.
-   The key is public by design (Power-Ups ship it in client-side JS); access is protected by each
-   user's token and the allowed origins. On Netlify you can instead set the `TRELLO_API_KEY`
-   env var and let `scripts/build-config.js` write `js/config.js` at build time.
+   (e.g. `https://afg-private.github.io`). Save the key as the repository secret `TRELLO_API_KEY`
+   (Settings → Secrets and variables → Actions); the workflow writes `js/config.js` from it on deploy.
+   Optional repository variable `TRELLO_APP_NAME`. On Netlify, set the same env var instead.
+   Note: the key is still visible in the published `js/config.js` — Power-Ups run in the browser and the
+   key is public by design; access is protected by each user's token and the allowed origins.
 5. On the board: **Power-Ups → Custom → WIP Limit per Person → Add**, then gear icon →
    **Settings** to pick the lists and limits.
 

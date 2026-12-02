@@ -4,16 +4,20 @@
  *   TRELLO_API_KEY   API key from https://trello.com/power-ups/admin → your Power-Up → "API key"
  *   TRELLO_APP_NAME  optional, defaults to "WIP Limit per Person"
  * Without TRELLO_API_KEY the existing js/config.js is left untouched (badges still work,
- * only the one-click reassign needs the key).
+ * only the one-click reassign needs the key) — unless --require is passed (CI), then it fails.
  */
 const fs = require('fs');
 const path = require('path');
 
 const key = (process.env.TRELLO_API_KEY || '').trim();
-const name = (process.env.TRELLO_APP_NAME || 'WIP Limit per Person').trim();
+const name = (process.env.TRELLO_APP_NAME || '').trim() || 'WIP Limit per Person';
 const target = path.join(__dirname, '..', 'js', 'config.js');
 
 if (!key) {
+  if (process.argv.includes('--require')) {
+    console.error('[build-config] TRELLO_API_KEY is not set. Add it as a repository secret (Settings → Secrets and variables → Actions).');
+    process.exit(1);
+  }
   console.warn('[build-config] TRELLO_API_KEY not set — keeping the existing js/config.js.');
   process.exit(0);
 }
