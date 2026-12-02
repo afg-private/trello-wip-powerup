@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support – WIP Limit per Person</title>
+    <link rel="icon" href="./img/powerup-icon.png" />
+    <link rel="stylesheet" href="./css/legal.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./img/powerup-icon.png" alt="" />
+        <div>
+          <h1>Support</h1>
+          <p>WIP Limit per Person — Trello Power-Up</p>
+        </div>
+      </header>
+
+      <h2>Contact</h2>
+      <p id="contact">Questions, bug reports and feature requests are welcome.</p>
+
+      <h2>Getting started</h2>
+      <ul>
+        <li>Add the Power-Up to a board, then open <em>Power-Ups → WIP Limit per Person → Settings</em>.</li>
+        <li>Pick the lists to track, set the default limit per person and, optionally, a limit per list.</li>
+        <li>Choose <strong>Per list</strong> (each list has its own limit) or <strong>Total</strong> (one limit
+          across all tracked lists).</li>
+      </ul>
+
+      <h2>Common questions</h2>
+      <p><strong>What do the badges mean?</strong> Yellow means a person on the card has reached the limit;
+        red means they are over it.</p>
+      <p><strong>Why do I need to click “Authorize”?</strong> Only to add or remove card members from the
+        Power-Up’s popup. Badges and the team workload view work without it.</p>
+      <p><strong>Assigning fails with “authorization is no longer valid”.</strong> Click <em>Authorize</em> again.
+        This happens if the token was revoked in your Trello account settings.</p>
+      <p><strong>I can’t change the settings or reassign cards.</strong> Only board members who can edit the board
+        can do that. Visitors of public boards and observers get a read-only view.</p>
+      <p><strong>Does it stop people from taking more cards?</strong> No. It flags overload and suggests teammates
+        with capacity; it never blocks Trello’s own Members button.</p>
+
+      <footer>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Use</a>
+      </footer>
+    </main>
+    <script src="./js/config.js"></script>
+    <script>
+      // SUPPORT_EMAIL is injected at deploy time (repository variable), so it is not stored in the repo.
+      (function () {
+        var email = (window.WIP_APP && window.WIP_APP.SUPPORT_EMAIL) || '';
+        if (!/^[^\s@]+@[^\s@]+$/.test(email)) return;
+        var p = document.getElementById('contact');
+        var a = document.createElement('a');
+        a.href = 'mailto:' + email;
+        a.textContent = email;
+        p.append(' Email ', a, '. We usually reply within a few business days.');
+      })();
+    </script>
+  </body>
+</html>

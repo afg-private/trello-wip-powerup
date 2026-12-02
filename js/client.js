@@ -9,6 +9,10 @@ const openAssign = (t) => t.popup({ title: 'Reassign card (WIP limit)', url: './
 
 const keyMissing = !APP_KEY || APP_KEY.startsWith('YOUR_');
 
+const canWrite = (t, model) => {
+  try { return t.memberCanWriteToModel(model); } catch (e) { return false; }
+};
+
 TrelloPowerUp.initialize(
   {
     // Badge on the card front: yellow = person at the limit, red = above the limit.
@@ -56,7 +60,10 @@ TrelloPowerUp.initialize(
       ];
     },
 
-    'card-buttons': () => [{ icon: ICON, text: 'Reassign card (WIP)', callback: openAssign }],
+    // Only people who can edit the card (board members) get the reassign button;
+    // visitors of public boards and observers just see the badges.
+    'card-buttons': (t) =>
+      canWrite(t, 'card') ? [{ icon: ICON, text: 'Reassign card (WIP)', callback: openAssign }] : [],
 
     'board-buttons': () => [
       {

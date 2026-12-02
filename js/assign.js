@@ -30,8 +30,13 @@ async function isAuthorized() {
   try { return await t.getRestApi().isAuthorized(); } catch (e) { console.warn(e); return false; }
 }
 
+// Visitors of public boards, observers and non-members cannot change card members.
+const canEdit = (() => {
+  try { return t.memberCanWriteToModel('card'); } catch (e) { return false; }
+})();
+
 async function render() {
-  const authorized = await isAuthorized();
+  const authorized = canEdit && (await isAuthorized());
   const state = await WIP.loadBoardState(t, { fresh: true });
   const card = await t.card('id', 'idList', 'members');
   const { config, load, members } = state;
@@ -41,7 +46,10 @@ async function render() {
 
   let html = '';
 
-  if (keyMissing) {
+  if (!canEdit) {
+    html += `<div class="banner blue">You can view the WIP status here, but only board members
+      who can edit this card can change who is assigned.</div>`;
+  } else if (keyMissing) {
     html += `<div class="banner yellow">API key not configured: set <code>APP_KEY</code> in <code>js/config.js</code>
       to enable reassigning. Suggestions below still work.</div>`;
   } else if (!authorized) {

@@ -30,6 +30,8 @@ settings.html     settings page
 assign.html       reassign popup + suggestions
 overview.html     team workload
 authorize.html    REST API authorization
+privacy.html, terms.html, support.html  public pages required for the Power-Up listing
+docs/LISTING.md   copy and checklist for submitting the public listing
 js/wip.js         core rules (counting, limits, suggestions) — testable in Node
 js/client.js      Power-Up capabilities
 js/config.js      API key / app name (placeholder; generated on deploy)
@@ -54,7 +56,7 @@ test/wip.test.js  logic tests  →  node test/wip.test.js
 4. In the **API key** tab, generate a key and add your host to **Allowed origins**
    (e.g. `https://afg-private.github.io`). Save the key as the repository secret `TRELLO_API_KEY`
    (Settings → Secrets and variables → Actions); the workflow writes `js/config.js` from it on deploy.
-   Optional repository variable `TRELLO_APP_NAME`. On Netlify, set the same env var instead.
+   Optional repository variables: `TRELLO_APP_NAME` and `SUPPORT_EMAIL` (shown on `support.html`). On Netlify, set the same env var instead.
    Note: the key is still visible in the published `js/config.js` — Power-Ups run in the browser and the
    key is public by design; access is protected by each user's token and the allowed origins.
 5. On the board: **Power-Ups → Custom → WIP Limit per Person → Add**, then gear icon →
@@ -73,6 +75,12 @@ test/wip.test.js  logic tests  →  node test/wip.test.js
 4. Suggested checks: at-limit badge, over-limit badge (assign via native "Members"), one-click reassign,
    moving a card into a tracked list, the "Team workload" table, and the "total" counting mode.
 5. Debug with the browser DevTools (F12) — Power-Up errors show up inside the iframes served from your host.
+
+## Publishing to the Power-Up directory
+
+Fill in the listing and submit it for review following [docs/LISTING.md](docs/LISTING.md).
+Privacy policy, terms and support pages are published next to the Power-Up
+(`privacy.html`, `terms.html`, `support.html`).
 
 ## Ideas for next steps
 

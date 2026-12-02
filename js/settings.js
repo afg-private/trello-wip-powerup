@@ -3,6 +3,11 @@ const t = TrelloPowerUp.iframe({ appKey: window.WIP_APP.APP_KEY, appName: window
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// Only board members can change the shared settings; everyone else gets a read-only view.
+const canEdit = (() => {
+  try { return t.memberCanWriteToModel('board'); } catch (e) { return false; }
+})();
+
 const scope = () => document.querySelector('input[name=scope]:checked').value;
 
 /** Keeps the list rows in sync with the chosen mode, default limit and checkboxes. */
@@ -16,7 +21,7 @@ function syncUi() {
   document.querySelectorAll('input[data-limit]').forEach((input) => {
     const checked = document.querySelector(`input[data-list="${input.dataset.limit}"]`).checked;
     input.placeholder = def;
-    input.disabled = !checked;
+    input.disabled = !checked || !canEdit;
   });
   t.sizeTo('#content');
 }
@@ -43,6 +48,11 @@ async function render() {
         })
         .join('')
     : '<p class="muted">This board has no open lists yet.</p>';
+  if (!canEdit) {
+    document.querySelectorAll('#content input').forEach((i) => { i.disabled = true; });
+    $('#save').hidden = true;
+    $('#readonly').hidden = false;
+  }
   syncUi();
 }
 
@@ -50,6 +60,7 @@ document.addEventListener('input', syncUi);
 document.addEventListener('change', syncUi);
 
 $('#save').addEventListener('click', async () => {
+  if (!canEdit) return;
   const mappedLists = {};
   document.querySelectorAll('input[data-list]:checked').forEach((cb) => {
     const id = cb.dataset.list;
