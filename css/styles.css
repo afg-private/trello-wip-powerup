@@ -1,6 +1,5 @@
 body { margin: 0; }
-/* Bottom room on every popup so the "Powered by Netlify" badge (injected by Netlify, fixed at the bottom) never covers content. */
-#content { padding: 4px 2px 80px; font-size: 14px; }
+#content { padding: 4px 2px 12px; font-size: 14px; }
 .muted { color: #5e6c84; font-size: 12px; }
 .section-title { font-weight: 600; margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; color: #5e6c84; }
 .banner { border-radius: 4px; padding: 8px 10px; margin-bottom: 8px; line-height: 1.35; }
@@ -26,7 +25,7 @@ table.grid th, table.grid td { padding: 5px 6px; border-bottom: 1px solid #ebecf
 table.grid th:first-child, table.grid td:first-child { text-align: left; }
 
 /* ---- Settings popup (narrow, ~300px) ------------------------------------ */
-#content.settings { padding: 4px 4px 80px; } /* #content beats .settings: bottom room for the Netlify badge overlay */
+#content.settings { padding: 4px 4px 12px; } /* #content beats .settings */
 .settings .field { margin-bottom: 14px; }
 .settings .section-title { margin-top: 0; }
 .settings .muted { display: block; font-weight: 400; line-height: 1.35; }
