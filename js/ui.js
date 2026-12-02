@@ -2,10 +2,14 @@
 window.UI = (() => {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+  const initials = (m) => (m.initials || m.fullName || m.username || '?').slice(0, 2).toUpperCase();
+
   const avatar = (m) =>
     m.avatar
-      ? `<img src="${esc(m.avatar)}/30.png" alt="">`
-      : `<span class="avatar">${esc((m.initials || m.fullName || '?').slice(0, 2).toUpperCase())}</span>`;
+      ? // Power-Up member objects carry a full image URL (…/170.png); older REST data carries a base URL.
+        `<img src="${esc(/\.(png|jpe?g|gif|webp)$/i.test(m.avatar) ? m.avatar : `${m.avatar}/50.png`)}" alt=""
+              onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'avatar',textContent:${esc(JSON.stringify(initials(m)))}}))">`
+      : `<span class="avatar">${esc(initials(m))}</span>`;
 
   const statusPill = (s) => {
     if (!s) return '<span class="pill">no limit</span>';

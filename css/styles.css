@@ -1,5 +1,6 @@
 body { margin: 0; }
-#content { padding: 4px 2px 8px; font-size: 14px; }
+/* Bottom room on every popup so the "Powered by Netlify" badge (injected by Netlify, fixed at the bottom) never covers content. */
+#content { padding: 4px 2px 80px; font-size: 14px; }
 .muted { color: #5e6c84; font-size: 12px; }
 .section-title { font-weight: 600; margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; color: #5e6c84; }
 .banner { border-radius: 4px; padding: 8px 10px; margin-bottom: 8px; line-height: 1.35; }
