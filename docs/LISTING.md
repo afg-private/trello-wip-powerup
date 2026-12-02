@@ -42,7 +42,7 @@ submitting it for review as a public Power-Up.
 > **Private by design.** No servers, no tracking. Settings are saved on the board in Trello, and the
 > optional authorization is only used to add or remove card members when you click.
 
-## Screenshots / GIFs to capture (1280×800 or larger)
+## Screenshots / GIFs (captured in docs/screenshots/, 800×500)
 
 1. Board with yellow and red WIP badges on cards in a *Doing* list.
 2. The *Reassign card (WIP)* popup with suggestions and the overloaded person highlighted.
