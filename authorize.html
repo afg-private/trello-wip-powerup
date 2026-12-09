@@ -2,6 +2,7 @@
 <html>
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://p.trellocdn.com; style-src 'self' 'unsafe-inline' https://p.trellocdn.com; img-src 'self' data: https:; font-src 'self' data: https://p.trellocdn.com; connect-src 'self' https://api.trello.com https://trello.com https://*.trello.com https://*.trellocdn.com https://*.atlassian.com https://featureassets.org https://prodregistryv2.org https://statsigapi.net https://api.statsigcdn.com; frame-src https://trello.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <link rel="stylesheet" href="https://p.trellocdn.com/power-up.min.css" />
     <script src="https://p.trellocdn.com/power-up.min.js"></script>
   </head>
@@ -9,11 +10,6 @@
     <p>Authorize the Power-Up so it can assign people to cards while respecting the WIP limit.</p>
     <button id="auth" class="mod-primary">Authorize</button>
     <script src="./js/config.js"></script>
-    <script>
-      const t = TrelloPowerUp.iframe({ appKey: WIP_APP.APP_KEY, appName: WIP_APP.APP_NAME });
-      document.getElementById('auth').addEventListener('click', () =>
-        t.getRestApi().authorize({ scope: 'read,write', expiration: 'never' }).then(() => t.closePopup())
-      );
-    </script>
+    <script src="./js/authorize.js"></script>
   </body>
 </html>

@@ -11,8 +11,4 @@
   # would otherwise fail the build when it finds the key in js/config.js.
   SECRETS_SCAN_OMIT_KEYS = "TRELLO_API_KEY"
 
-# Trello loads these pages inside iframes: avoid stale JS after each deploy.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    Cache-Control = "no-cache"
+# Headers (CSP, cache, etc.) live in the _headers file, which Netlify reads too.
