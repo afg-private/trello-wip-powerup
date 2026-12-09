@@ -31,20 +31,12 @@ jobs:
         with:
           node-version: 20
 
-      - name: Run logic tests
-        run: node test/wip.test.js
-
-      - name: Write js/config.js from secrets
-        run: node scripts/build-config.js --require
+      - name: Test and build _site (js/config.js from secrets)
+        run: bash scripts/build-site.sh
         env:
           TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
           TRELLO_APP_NAME: ${{ vars.TRELLO_APP_NAME }}
           SUPPORT_EMAIL: ${{ vars.SUPPORT_EMAIL }}
-
-      - name: Collect site files
-        run: |
-          mkdir _site
-          cp -R index.html settings.html assign.html overview.html authorize.html privacy.html terms.html support.html css js img _site/
 
       - uses: actions/configure-pages@v5
 
