@@ -45,7 +45,7 @@ test/wip.test.js  logic tests  →  node test/wip.test.js
 
 1. **Host the files over HTTPS** — any static host works. This repo is published with **GitHub Pages**
    via GitHub Actions (Settings → Pages → Source: *GitHub Actions*) at
-   `https://afg-private.github.io/trello-wip-powerup/`. Every push to `main` runs the tests and republishes.
+   `https://trello-wip-powerup.pages.dev/`. Every push to `main` runs the tests and republishes.
    (Netlify also works with the included `netlify.toml`; the project must be **Public** or Trello gets HTTP 401.)
 2. **Create the Power-Up** at https://trello.com/power-ups/admin → *New*:
    - Workspace: your team's workspace

@@ -8,12 +8,12 @@ submitting it for review as a public Power-Up.
 | Field | Value |
 |---|---|
 | Name | WIP Limit per Person |
-| Icon | `https://afg-private.github.io/trello-wip-powerup/img/powerup-icon.png` |
-| Iframe connector URL | `https://afg-private.github.io/trello-wip-powerup/index.html` |
+| Icon | `https://trello-wip-powerup.pages.dev/img/powerup-icon.png` |
+| Iframe connector URL | `https://trello-wip-powerup.pages.dev/` |
 | Support email | the address set in the `SUPPORT_EMAIL` repository variable |
-| Support / help URL | `https://afg-private.github.io/trello-wip-powerup/support.html` |
-| Privacy policy URL | `https://afg-private.github.io/trello-wip-powerup/privacy.html` |
-| Terms of use URL | `https://afg-private.github.io/trello-wip-powerup/terms.html` |
+| Support / help URL | `https://trello-wip-powerup.pages.dev/support.html` |
+| Privacy policy URL | `https://trello-wip-powerup.pages.dev/privacy.html` |
+| Terms of use URL | `https://trello-wip-powerup.pages.dev/terms.html` |
 | Categories | Board utilities · Project management · Analytics & reporting |
 
 ## Overview (short description)
